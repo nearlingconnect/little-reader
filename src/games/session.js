@@ -349,4 +349,4 @@ function doneScreen(ctx, goHome) {
   speak(`All done! Well done, ${ctx.profile.childName || 'superstar'}!`, { rate: 0.95 });
 }
 
-export { choiceScreen };
+export { choiceScreen, mathsQuestion, storyTitle, storyPage, storyQuestion, interlude };

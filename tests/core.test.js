@@ -272,3 +272,63 @@ test('every book page has its picture', (t) => {
   const missing = BOOKS.flatMap((b) => b.pages.map((_, i) => pictureUrl(b, i))).filter((u) => !fs.existsSync(new URL(`.${u}`, new URL('../', import.meta.url))));
   if (missing.length) t.todo(`${missing.length} pictures still to make (pages show the cover meanwhile)`);
 });
+
+// ---------- free-play games ----------
+import * as P from '../src/practice.js';
+import { knowledge as know, stageQueue as queueOf, canRead as readable, canReadSentence as readableSentence, segment as seg } from '../src/phonics.js';
+
+const fullK = (stage) => know(stage, queueOf(stage));
+
+test('find the word never offers a sound-alike or unreadable word', () => {
+  for (const stage of [1, 2, 3]) {
+    const k = fullK(stage), rng = seeded(stage);
+    for (let i = 0; i < 300; i++) {
+      const q = P.findWord(k, [], rng);
+      assert.equal(new Set(q.choices).size, 3);
+      for (const c of q.choices) {
+        assert.ok(readable(c, k), c);
+        if (c !== q.answer) assert.ok(!P.soundsAlike(c, q.answer), `${c} sounds like ${q.answer}`);
+      }
+    }
+  }
+  assert.ok(P.soundsAlike('sea', 'see') && P.soundsAlike('blew', 'blue'));
+});
+
+test('first sounds compares sounds, not letters', () => {
+  const k = fullK(3), rng = seeded(9);
+  for (let i = 0; i < 300; i++) {
+    const q = P.firstSoundQuestion(k, [], rng);
+    assert.equal(seg(q.answer)[0], q.grapheme);
+    for (const c of q.choices) if (c.value !== q.answer) assert.notEqual(P.firstSound(c.value), P.firstSound(q.answer), `${c.value} vs ${q.answer}`);
+  }
+  assert.equal(P.firstSound('kite'), P.firstSound('cat'));
+});
+
+test('picture games use words and sentences he can read, with distinct pictures', () => {
+  for (const stage of [1, 2, 3]) {
+    const k = fullK(stage), rng = seeded(20 + stage);
+    for (let i = 0; i < 200; i++) {
+      const m = P.matchPicture(k, [], rng);
+      assert.ok(readable(m.word, k));
+      assert.equal(new Set(m.choices.map((c) => c.emoji)).size, 3);
+      const s = P.sentencePicture(k, [], rng);
+      if (s) assert.ok(readableSentence(s.sentence, k), s.sentence);
+      const b = P.buildWord(k, [], rng);
+      assert.equal(b.tiles.join(''), b.word);
+      assert.ok(b.tiles.every((t) => b.choices.includes(t)) && !b.tiles.some((t) => t.includes('-')));
+    }
+  }
+});
+
+test('number topics start at the level nearest his own', () => {
+  const adding = P.TOPICS.find((t) => t.id === 'adding');
+  assert.equal(P.topicLevel(adding, 'M1b'), 'M2a');
+  assert.equal(P.topicLevel(adding, 'M3c'), 'M3c');
+  const q = P.countAndTap(10, seeded(3));
+  assert.ok(q.n >= 3 && q.n <= 10 && q.choices.includes(q.answer));
+});
+
+test('every picture word and game prompt can be heard', () => {
+  assert.deepEqual(Object.keys(P.WORD_PICS).filter((w) => !VOICE.words[w]), []);
+  for (const l of ['Find the word you hear', 'Build the word.', 'Quick! How many dots?', 'Tap each one to count them.']) assert.ok(VOICE.lines[voiceKey(l)], l);
+});

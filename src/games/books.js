@@ -74,7 +74,20 @@ function theEnd(book, onExit) {
     picture(book, coverUrl(book), 'book-cover big'),
     h('h1', { class: 'story-title' }, 'The End'),
     h('div', { class: 'parent-row' },
+      h('button', { class: 'btn big', onclick: () => talkAbout(book, 0, onExit) }, '💬 Talk about it'),
       h('button', { class: 'btn big go', onclick: () => readBook(book, 0, onExit) }, '🔁 Read again'),
       h('button', { class: 'btn big', onclick: () => bookShelf(onExit) }, '📚 Another book'))));
   speak('The End', { rate: 0.9 });
+}
+
+// Questions to talk over together after the story: talking about books builds words and understanding.
+function talkAbout(book, i, onExit) {
+  if (i >= book.talk.length) return theEnd(book, onExit);
+  const q = book.talk[i];
+  show(h('div', { class: 'stage story' },
+    h('div', { class: 'story-kicker' }, 'Talk about it'),
+    h('button', { class: 'prompt talk', onclick: () => speak(q) }, q, h('span', { class: 'spk' }, ' 🔊')),
+    h('p', { class: 'tip' }, 'Grown-up: chat about it together. There is no wrong answer.'),
+    h('button', { class: 'btn big go', onclick: () => talkAbout(book, i + 1, onExit) }, i + 1 < book.talk.length ? 'Next question ▶' : 'Done')));
+  speak(q, { rate: 0.9 });
 }

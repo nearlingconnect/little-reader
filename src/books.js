@@ -7,6 +7,7 @@ export const BOOKS = [
   {
     id: 'pip', title: 'Pip the Little Digger', colour: '#f5c518',
     hero: 'Pip, a small chunky yellow digger with a little bucket arm, a round cab with big windows, black caterpillar tracks, and a friendly face with dot eyes and a smile on the front of the cab',
+    talk: ["Why couldn't the big diggers help the puppy?", 'When have you helped someone?', 'What would you dig with a digger?'],
     pages: [
       { text: 'Pip was a little yellow digger. He lived at a busy building site.', art: 'Pip at a sunny building site with piles of sand, cones and a half-built house' },
       { text: 'The big diggers dug deep holes. Scoop! Scoop! "Can I help?" asked Pip.', art: 'two huge orange diggers scooping earth while little Pip looks up at them hopefully' },
@@ -23,6 +24,7 @@ export const BOOKS = [
   {
     id: 'rosie', title: 'Rosie the Red Bus', colour: '#e94b3c',
     hero: 'Rosie, a friendly round single-decker red bus with big windows, a rounded front, and a kind face with dot eyes and a smile below the windscreen',
+    talk: ['Who got on the bus first?', 'What made everyone laugh?', 'Where would you like to go on a bus?'],
     pages: [
       { text: 'Rosie was a red bus. Every morning she drove around the town.', art: 'Rosie driving along a street in a small colourful town in the morning sun' },
       { text: 'At the first stop, one man got on. He had a big cake.', art: 'a smiling man holding a big round cake stepping onto Rosie at a bus stop' },
@@ -39,6 +41,7 @@ export const BOOKS = [
   {
     id: 'tug', title: 'Little Tug and the Storm', colour: '#3aa655',
     hero: 'Little Tug, a small sturdy green tugboat with a white cabin, a short red funnel, black rubber bumpers round the edge, a bright round lamp on the cabin roof, and a friendly face with dot eyes and a smile on the bow',
+    talk: ['Why did the big ship need help?', 'How did Little Tug show the way?', 'How do you feel in a storm?'],
     pages: [
       { text: 'Little Tug was a small green boat. He worked in the harbour.', art: 'Little Tug floating in a calm sunny harbour with boats and a lighthouse' },
       { text: 'Every day he pushed and pulled the big ships. Toot, toot!', art: 'Little Tug pushing a huge blue cargo ship into the harbour, a little puff of steam' },
@@ -55,6 +58,7 @@ export const BOOKS = [
   {
     id: 'nell', title: 'Nell the Night Train', colour: '#7b4fc9',
     hero: 'Nell, a sleek modern night train in deep purple with a long rounded nose, a gold stripe along her side, two round headlights, and a gentle face with dot eyes and a smile on the nose, pulling three purple carriages with warm yellow windows',
+    talk: ['What did Nell see on her night trip?', 'Who said twit-twoo?', 'Where would you go on a night train?'],
     pages: [
       { text: 'Nell was a purple train. She only went out at night.', art: 'Nell waiting at a small station at dusk under lamplight' },
       { text: '"All aboard!" called the driver. Nell\'s carriages filled with sleepy people.', art: 'sleepy people in pyjamas and dressing gowns boarding Nell\'s carriages at the station' },
@@ -71,6 +75,7 @@ export const BOOKS = [
   {
     id: 'ruby', title: 'Ruby the Fire Engine', colour: '#e94b3c',
     hero: 'Ruby, a shiny red fire engine with a long silver ladder on top, a blue light on the roof, white stripes, and a friendly face with dot eyes and a smile on the front grille',
+    talk: ['Where was the kitten?', 'How did they get the kitten down?', 'What does a fire engine need to do its job?'],
     pages: [
       { text: 'Ruby was a shiny red fire engine. Her ladder was long and strong.', art: 'Ruby parked outside a red brick fire station, shiny and proud' },
       { text: 'One sunny day, the phone rang at the fire station. Ring, ring!', art: 'inside the fire station, an old-fashioned telephone ringing on a desk, Ruby in the background' },
@@ -87,6 +92,7 @@ export const BOOKS = [
   {
     id: 'bramble', title: 'Bramble the Tractor', colour: '#f28c28',
     hero: 'Bramble, an old orange farm tractor with one big back wheel on each side, small front wheels, a little cab, a short exhaust pipe, and a kind face with dot eyes and a smile on the front grille',
+    talk: ['Where did Bramble look for the sheep?', 'Where were the sheep in the end?', 'What would you do on a farm?'],
     pages: [
       { text: 'Bramble was an old orange tractor. She lived on a hilly farm.', art: 'Bramble in a farmyard on green rolling hills with a red barn' },
       { text: 'Every morning, she carried hay to the sheep. Baa, baa!', art: 'Bramble pulling a trailer of hay to a field of fluffy white sheep' },

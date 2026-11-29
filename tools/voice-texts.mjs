@@ -9,6 +9,7 @@ import { EXAMPLES, CLUSTER_WORDS, TRICKY } from '../src/phonics.js';
 import { RHYME_FAMILIES, CHAINS, BROADER } from '../src/wordplay.js';
 import { LEVELS, question } from '../src/maths.js';
 import { MATHS_PROBES, SENTENCE_PROBES } from '../src/placement.js';
+import { WORD_PICS } from '../src/practice.js';
 import { FIXED_LINES, EXTRA_WORDS, voiceKey, voiceWords } from '../src/voicekeys.js';
 
 const lines = new Set();
@@ -21,6 +22,7 @@ const addTemplate = (t) => t.split(/\{\w+\}/).forEach((piece) => addLine(piece))
 for (const b of BOOKS) {
   addLine(b.title);
   b.pages.forEach((p) => addLine(p.text));
+  (b.talk ?? []).forEach(addLine);
 }
 for (const t of TEMPLATES) {
   addTemplate(t.title);
@@ -60,5 +62,6 @@ Object.values(EXAMPLES).flat().forEach(addWords);
 CLUSTER_WORDS.forEach(addWords);
 Object.values(TRICKY).flat().forEach(addWords);
 EXTRA_WORDS.forEach(addWords);
+Object.keys(WORD_PICS).forEach(addWords);
 
 process.stdout.write(JSON.stringify({ lines: [...lines].sort(), words: [...words].sort() }, null, 1));

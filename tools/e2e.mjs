@@ -97,7 +97,7 @@ log('session finished in', steps, 'steps; screens:', [...seen].filter((s) => s.l
 
 // Story books: shelf, a few pages, a tapped word, then home.
 await page.goto(URL0);
-await page.click('button:has-text("Story books")');
+await page.click('.cat-tile:has-text("Read to me")');
 await page.waitForSelector('.book-tile');
 await shot('12-shelf');
 log('story books on the shelf:', await page.locator('.book-tile').count());

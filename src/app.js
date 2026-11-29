@@ -7,6 +7,7 @@ import { runSession } from './games/session.js';
 import { runPlacement } from './games/placement.js';
 import { parentHome } from './parent/parent.js';
 import { bookShelf } from './games/books.js';
+import { wordsMenu, numbersMenu, storiesMenu } from './games/practice.js';
 import { setNameAudio, loadVoiceIndex } from './voice.js';
 
 const app = {
@@ -21,6 +22,10 @@ const app = {
 };
 window.littleReader = app; // handy for debugging on the device
 
+const back = () => homeScreen();
+const cat = (emoji, label, colour, onclick) => h('button', { class: 'cat-tile', style: { borderColor: colour }, onclick },
+  h('span', { class: 'emoji' }, emoji), h('span', { class: 'cat-name' }, label));
+
 function homeScreen() {
   const st = app.state;
   const name = st.profile.childName;
@@ -30,9 +35,13 @@ function homeScreen() {
     st.profile.photo ? h('img', { class: 'home-photo', src: blobUrl(st.profile.photo), alt: '' }) : h('div', { class: 'emoji huge' }, '📚'),
     h('h1', {}, ready ? `Hello, ${name}!` : 'Hello!'),
     ready
-      ? h('button', { class: 'btn huge go', onclick: start }, "Let's play!")
-      : h('p', { class: 'home-note' }, 'A grown-up needs to set things up first. Hold the Grown-ups button for 3 seconds.'),
-    h('button', { class: 'btn big books', onclick: () => bookShelf(() => homeScreen()) }, '📖 Story books'),
+      ? h('button', { class: 'btn huge go play', onclick: start }, "Let's play!", h('span', { class: 'play-sub' }, 'Words, numbers and a story'))
+      : h('p', { class: 'home-note' }, 'A grown-up needs to set things up first. Hold the Grown-ups button for 3 seconds. You can play the games below now.'),
+    h('div', { class: 'cat-grid' },
+      cat('🔤', 'Words', '#3b7dd8', () => wordsMenu(app.ctx, back)),
+      cat('🔢', 'Numbers', '#3aa655', () => numbersMenu(app.ctx, back)),
+      cat('📖', 'I can read', '#f28c28', () => storiesMenu(app.ctx, back)),
+      cat('📚', 'Read to me', '#7b4fc9', () => bookShelf(back))),
     h('div', { class: 'home-foot' }, gate)));
   if (ready) speak(`Hello, ${name}!`, { audio: null, rate: 0.95 });
 }

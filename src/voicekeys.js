@@ -16,7 +16,10 @@ export const FIXED_LINES = [
   'Yes!', 'Well done!', 'Brilliant!', 'Great reading!', 'Hmm, what happened before that?', 'Number time!', 'Word play!',
   "Let's try this one.", 'All set!', 'All done!', 'Well done,', 'Hello,', 'Hello!', "It's", 'Find the number you hear',
   'Change one sound each time. Read each new word.', 'Story time', 'Sing along!', 'The End', 'Which book shall we read?',
-  'Try again!', 'Listen.',
+  'Try again!', 'Listen.', "It's this one.",
+  'Choose a word game.', 'Choose a number game.', 'Which story will you read?', 'Find the word you hear',
+  'Read the word. Which picture is it?', 'Read the sentence. Which picture is it?', 'Which picture starts with this sound?',
+  'Build the word.', 'Quick! How many dots?', 'Tap each one to count them.', 'How many are there?', 'Talk about it', 'Roll the dice!', 'Move the car one space at a time.',
 ];
 
 // Words a parent is likely to type for family and vehicles, so a name can still be heard in the neural voice.
