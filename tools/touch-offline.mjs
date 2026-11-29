@@ -42,7 +42,7 @@ console.log('offline reload shows the app:', ok);
 // A story book offline: the picture and the recorded voice must come from the cache.
 const cachedCount = await page.evaluate(async () => (await (await caches.open((await caches.keys())[0])).keys()).length);
 console.log('files in the offline cache:', cachedCount);
-await page.click('button:has-text("Story books")');
+await page.click('.cat-tile:has-text("Read to me")');
 await page.waitForSelector('.book-tile img');
 await page.waitForFunction(() => [...document.querySelectorAll('.book-tile img')].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 8000 }).catch(() => {});
 const covers = await page.evaluate(() => [...document.querySelectorAll('.book-tile img')].map((i) => i.naturalWidth));
