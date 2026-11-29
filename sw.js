@@ -28,8 +28,10 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(caches.open(VERSION).then(async (cache) => {
     const cached = await cache.match(e.request, { ignoreSearch: true });
-    const network = fetch(e.request).then((res) => {
-      if (res.ok) cache.put(e.request, res.clone());
+    // Audio asks for byte ranges, and a partial (206) answer can't be cached, so cache the whole file instead.
+    const ranged = e.request.headers.has('range');
+    const network = fetch(ranged ? e.request.url : e.request).then((res) => {
+      if (res.status === 200) cache.put(e.request.url, res.clone()).catch(() => {});
       return res;
     }).catch(() => cached);
     return cached || network;
