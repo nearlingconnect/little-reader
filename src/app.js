@@ -6,11 +6,16 @@ import { buildContext } from './context.js';
 import { runSession } from './games/session.js';
 import { runPlacement } from './games/placement.js';
 import { parentHome } from './parent/parent.js';
+import { bookShelf } from './games/books.js';
+import { setNameAudio, loadVoiceIndex } from './voice.js';
 
 const app = {
   state: null,
   ctx: null,
-  refresh() { this.ctx = buildContext(this.state); },
+  refresh() {
+    this.ctx = buildContext(this.state);
+    setNameAudio((w) => this.ctx.record(w)?.audio ?? null);
+  },
   home() { homeScreen(); },
   placement() { runPlacement(this.ctx, () => homeScreen()); },
 };
@@ -27,6 +32,7 @@ function homeScreen() {
     ready
       ? h('button', { class: 'btn huge go', onclick: start }, "Let's play!")
       : h('p', { class: 'home-note' }, 'A grown-up needs to set things up first. Hold the Grown-ups button for 3 seconds.'),
+    h('button', { class: 'btn big books', onclick: () => bookShelf(() => homeScreen()) }, '📖 Story books'),
     h('div', { class: 'home-foot' }, gate)));
   if (ready) speak(`Hello, ${name}!`, { audio: null, rate: 0.95 });
 }
@@ -46,6 +52,7 @@ async function boot() {
   app.state = await loadState();
   app.refresh();
   protectStorage().catch(() => {});
+  loadVoiceIndex();
   homeScreen();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('./sw.js').catch(() => {});

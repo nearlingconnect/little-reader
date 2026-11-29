@@ -4,6 +4,7 @@ import { h, show, speak, svg, blobUrl, praise, wait, stopSpeaking } from '../ui.
 import { kvSet } from '../db.js';
 import { planCards, recordResult, readingPace, stageMastered, shuffle } from '../scheduler.js';
 import { pickStory, FEELINGS } from '../stories.js';
+import { voiceWords } from '../voicekeys.js';
 import { roundFor, adjustMathsLevel } from '../maths.js';
 import { rhymeQuestion, chainQuestion, BROADER } from '../wordplay.js';
 import { fillerFor, queueFor, cardContent } from '../context.js';
@@ -162,26 +163,36 @@ function pictureEl(pic) {
 }
 
 function tappableSentence(text, ctx) {
-  return h('p', { class: 'story-text' }, text.split(/(\s+)/).map((tok) => {
-    if (/^\s+$/.test(tok)) return tok;
+  const spans = [];
+  let at = 0;
+  const p = h('p', { class: 'story-text' }, text.split(/(\s+)/).map((tok) => {
+    if (/^\s*$/.test(tok)) return tok;
     const clean = tok.replace(/[^A-Za-z'’]/g, '');
-    return h('span', { class: 'w', onclick: () => speak(clean, { audio: ctx.record(clean)?.audio }) }, tok);
+    const n = voiceWords(tok).length;
+    const el = h('span', { class: 'w', onclick: () => speak(clean, { audio: ctx.record(clean)?.audio }) }, tok);
+    spans.push({ el, from: at, to: at + n });
+    at += n;
+    return el;
   }));
+  // Light up word i while it is read aloud (-1 clears).
+  p.mark = (i) => spans.forEach((s) => s.el.classList.toggle('hl', i >= s.from && i < s.to));
+  return p;
 }
 
 function storyPage(story, i, ctx, exitBtn) {
   return new Promise((resolve) => {
     const text = story.pages[i];
+    const sentence = tappableSentence(text, ctx);
     show(exitBtn(), h('div', { class: 'stage story' },
       h('div', { class: 'page-no' }, `${i + 1} / ${story.pages.length}`),
       pictureEl(ctx.pictureFor(text)),
-      tappableSentence(text, ctx),
-      parentButtons(() => resolve(true), async () => { await speak(text); resolve(false); })));
+      sentence,
+      parentButtons(() => resolve(true), async () => { await speak(text, { onWord: sentence.mark }); sentence.mark(-1); resolve(false); })));
   });
 }
 
 async function storyQuestion(q, story, ctx, exitBtn) {
-  if (q.type === 'order') return orderScreen(q, story, exitBtn);
+  if (q.type === 'order') return orderScreen(q, story, ctx, exitBtn);
   if (q.type === 'feel') {
     return choiceScreen({ prompt: q.ask, say: q.ask, exitBtn, answer: q.answer,
       choices: FEELINGS.map((f) => ({ value: f.value, label: f.label, emoji: f.emoji })) });
@@ -234,30 +245,41 @@ function choiceScreen({ prompt, say, visual = '', choices, answer, exitBtn, spea
   });
 }
 
-function orderScreen(q, story, exitBtn) {
+// Put three moments of the story in order. Each card has its own 🔊 so listening never counts as a wrong pick.
+// After a miss, the card that comes next glows.
+function orderScreen(q, story, ctx, exitBtn) {
   return new Promise((resolve) => {
     const correct = q.pages.map((p) => story.pages[p]);
     let picked = [];
     let mistakes = 0;
     const slots = h('div', { class: 'order-slots' }, [1, 2, 3].map((n) => h('div', { class: 'slot' }, h('span', { class: 'slot-n' }, n))));
-    const cards = shuffle(correct).map((text) => h('button', {
-      class: 'order-card',
-      onclick: async (e) => {
-        const el = e.currentTarget;
-        if (text === correct[picked.length]) {
-          picked.push(text);
-          el.disabled = true;
-          el.classList.add('used');
-          slots.children[picked.length - 1].append(h('span', { class: 'slot-text' }, text));
-          if (picked.length === 3) { await praise(slots); await wait(400); resolve(mistakes === 0); }
-        } else {
-          mistakes++;
-          el.classList.add('shake');
-          setTimeout(() => el.classList.remove('shake'), 500);
-          speak('Hmm, what happened before that?');
-        }
-      },
-    }, text));
+    const cards = [];
+    const hint = () => cards.forEach((c) => c.classList.toggle('glow', c.dataset.text === correct[picked.length]));
+    for (const text of shuffle(correct)) {
+      const pic = ctx.pictureFor(text);
+      const card = h('div', { class: 'order-card', 'data-text': text },
+        h('button', {
+          class: 'order-pick',
+          onclick: async () => {
+            if (card.classList.contains('used')) return;
+            if (text === correct[picked.length]) {
+              picked.push(text);
+              card.classList.add('used');
+              cards.forEach((c) => c.classList.remove('glow'));
+              slots.children[picked.length - 1].append(h('span', { class: 'slot-text' }, text));
+              if (picked.length === 3) { await praise(slots); await wait(400); resolve(mistakes === 0); }
+            } else {
+              mistakes++;
+              card.classList.add('shake');
+              setTimeout(() => card.classList.remove('shake'), 500);
+              hint();
+              speak('Hmm, what happened before that?');
+            }
+          },
+        }, pic ? pictureEl(pic) : null, h('span', {}, text)),
+        h('button', { class: 'order-say', 'aria-label': 'Hear it', onclick: () => speak(text) }, '🔊'));
+      cards.push(card);
+    }
     show(exitBtn(), h('div', { class: 'stage q' },
       h('button', { class: 'prompt', onclick: () => speak(q.ask) }, q.ask, h('span', { class: 'spk' }, ' 🔊')),
       slots, h('div', { class: 'order-cards' }, cards)));

@@ -1,3 +1,5 @@
+import { speakClips, stopVoice } from './voice.js';
+
 // Small DOM helpers, speech and media playback.
 
 export function h(tag, props = {}, ...kids) {
@@ -36,40 +38,61 @@ export function blobUrl(blob) {
 
 let currentAudio = null;
 let voice = null;
+// Prefer Google's British voice (much less robotic on Android), then any British voice, then any English one.
 function pickVoice() {
   if (voice || !window.speechSynthesis) return voice;
   const vs = speechSynthesis.getVoices();
-  voice = vs.find((v) => v.lang === 'en-GB') ?? vs.find((v) => v.lang?.startsWith('en')) ?? null;
+  const gb = vs.filter((v) => /en[-_]GB/i.test(v.lang));
+  voice = gb.find((v) => /google/i.test(v.name)) ?? gb.find((v) => !v.localService) ?? gb[0]
+    ?? vs.find((v) => v.lang?.startsWith('en')) ?? null;
   return voice;
 }
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => { voice = null; pickVoice(); };
 
+let speakId = 0;
 export function stopSpeaking() {
+  speakId++;
+  stopVoice();
   if (currentAudio) { currentAudio.pause(); currentAudio = null; }
   if (window.speechSynthesis) speechSynthesis.cancel();
 }
 
 // Speak text, or play a parent's recording when one is given. Resolves when finished.
-export function speak(text, { audio = null, rate = 0.85 } = {}) {
+// The recorded neural voice is used when it covers the line; otherwise the device's voice reads it.
+// onWord(i) highlights word i (in voiceWords order) as it is spoken, where the voice can tell us.
+export async function speak(text, { audio = null, rate = 0.85, onWord = null } = {}) {
   stopSpeaking();
-  return new Promise((resolve) => {
-    if (audio) {
+  const id = speakId;
+  if (audio) {
+    return new Promise((resolve) => {
       currentAudio = new Audio(blobUrl(audio));
       currentAudio.onended = resolve;
       currentAudio.onerror = resolve;
       currentAudio.play().catch(resolve);
-      return;
-    }
-    if (!window.speechSynthesis || !text) return resolve();
+    });
+  }
+  if (!text) return;
+  if (await speakClips(text, { onWord })) return;
+  if (id !== speakId) return; // something else started speaking meanwhile
+  return deviceSpeak(text, rate, onWord);
+}
+
+function deviceSpeak(text, rate, onWord) {
+  return new Promise((resolve) => {
+    if (!window.speechSynthesis) return resolve();
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'en-GB';
     u.rate = rate;
     const v = pickVoice();
     if (v) u.voice = v;
+    if (onWord) {
+      // Word boundaries give a character offset; count the words before it.
+      u.onboundary = (e) => { if (e.name === 'word' || e.name === undefined) onWord(text.slice(0, e.charIndex).split(/[\s-]+/).filter((w) => /[a-z0-9]/i.test(w)).length); };
+    }
     u.onend = resolve;
     u.onerror = resolve;
     speechSynthesis.speak(u);
-    setTimeout(resolve, 8000); // never hang if the speech engine stays silent
+    setTimeout(resolve, Math.max(8000, text.length * 120)); // never hang if the speech engine stays silent
   });
 }
 

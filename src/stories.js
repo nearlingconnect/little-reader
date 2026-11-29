@@ -131,6 +131,120 @@ export const TEMPLATES = [
       { type: 'feel', ask: 'How did {p2} feel?', answer: 'happy' },
     ],
   },
+  {
+    id: 'pup', stage: 1, title: 'The pup on the {v1}',
+    pages: [
+      '{child} and {p1} get on the {v1}.',
+      'A pup is on the {v1}! It is sad.',
+      'The pup has a red tag on.',
+      '{p1} can not see the pup\'s mum.',
+      'Get off at the top of the hill!',
+      'The pup\'s mum is on the hill.',
+      'The pup can run to his mum.',
+      '{child} got a big lick on the leg!',
+    ],
+    questions: [
+      { type: 'choice', ask: 'What did the pup have on?', choices: ['a red tag', 'a big hat', 'a hot bun'], answer: 'a red tag' },
+      { type: 'who', ask: 'Who was on the {v1} with {child}?', answer: '{p1}' },
+      { type: 'order', ask: 'What happened first, next and last?', pages: [1, 5, 7] },
+      { type: 'feel', ask: 'How did the pup feel at the start?', answer: 'sad' },
+    ],
+  },
+  {
+    id: 'dig', stage: 1, title: 'The big dig',
+    pages: [
+      '{child} and {p1} see a big red digger.',
+      'The digger can dig a deep pit.',
+      'Dig, dig, dig! The mud is wet.',
+      'The digger hit a big rock. Bang!',
+      'Up, up, up! The rock is on top.',
+      '{child} can see a worm in the mud.',
+      'The worm is long and thin.',
+      '{child} and {p1} had fun at the dig!',
+    ],
+    questions: [
+      { type: 'choice', ask: 'What did {child} see in the mud?', choices: ['a long worm', 'a red hat', 'a big bun'], answer: 'a long worm' },
+      { type: 'who', ask: 'Who went to the dig with {child}?', answer: '{p1}' },
+      { type: 'order', ask: 'What happened first, next and last?', pages: [1, 3, 5] },
+      { type: 'feel', ask: 'How did {child} feel at the dig?', answer: 'happy' },
+    ],
+  },
+  {
+    id: 'storm', stage: 2, title: 'The big storm',
+    pages: [
+      'It was a dark night and the wind was strong.',
+      '{child} and {p1} were in bed. Crash! Bang!',
+      'A big tree fell on the road.',
+      'In the morning {p1} said, "Look! We can not get past."',
+      'Then a big green truck got to the tree.',
+      'The truck had a strong hook and chain.',
+      'The chain went on the tree. The truck went up the hill, and the tree went with it!',
+      '"Thank you, truck!" said {child}.',
+    ],
+    questions: [
+      { type: 'choice', ask: 'What fell on the road?', choices: ['a big tree', 'a red bus', 'a little cat'], answer: 'a big tree' },
+      { type: 'who', ask: 'Who was at home with {child}?', answer: '{p1}' },
+      { type: 'order', ask: 'What happened first, next and last?', pages: [2, 4, 6] },
+      { type: 'feel', ask: 'How did {child} feel at the end?', answer: 'happy' },
+    ],
+  },
+  {
+    id: 'camp', stage: 2, title: 'Camping',
+    pages: [
+      '{child} and {p1} went camping in the {v1}.',
+      'They put up a big green tent.',
+      'Then {child} and {p1} went to the pond.',
+      'Splash! A frog jumped in with them!',
+      'At night, they had hot chips.',
+      'The stars were bright and the moon was big.',
+      'An owl went hoot, hoot!',
+      '{child} fell asleep in the tent, snug as a bug.',
+    ],
+    questions: [
+      { type: 'choice', ask: 'What jumped in the pond?', choices: ['a frog', 'a fish', 'a duck'], answer: 'a frog' },
+      { type: 'who', ask: 'Who went camping with {child}?', answer: '{p1}' },
+      { type: 'order', ask: 'What happened first, next and last?', pages: [1, 3, 7] },
+      { type: 'feel', ask: 'How did {child} feel at night?', answer: 'sleepy' },
+    ],
+  },
+  {
+    id: 'snow', stage: 3, title: 'The snowy day',
+    pages: [
+      'One cold morning, {child} woke up and looked out.',
+      'Snow! The whole garden was white.',
+      '{child} and {p1} put on coats, hats and boots.',
+      'They made a snowman with a carrot nose.',
+      '{child} threw a snowball. Splat!',
+      'Then {p1} pulled {child} on a sled down the hill.',
+      'Whee! Faster and faster!',
+      'Back inside, they had hot cocoa.',
+    ],
+    questions: [
+      { type: 'choice', ask: 'What did they make?', choices: ['a snowman', 'a boat', 'a kite'], answer: 'a snowman' },
+      { type: 'who', ask: 'Who pulled {child} on the sled?', answer: '{p1}' },
+      { type: 'order', ask: 'What happened first, next and last?', pages: [2, 3, 5] },
+      { type: 'feel', ask: 'How did {child} feel on the sled?', answer: 'happy' },
+    ],
+  },
+  {
+    id: 'balloon', stage: 3, title: 'The red balloon',
+    pages: [
+      "It was {p2}'s birthday. {child} had a red balloon.",
+      'Oh no! The wind blew the balloon away.',
+      'It flew over the houses and up into the clouds.',
+      'A bird saw the balloon and gave it a peck.',
+      'Pop! Down came the balloon, into the park.',
+      'A little girl found it under a tree.',
+      'She gave it back to {child}. "Is this yours?" she asked.',
+      '{child} said thank you, and they all had birthday cake.',
+    ],
+    questions: [
+      { type: 'choice', ask: 'What colour was the balloon?', choices: ['red', 'blue', 'green'], answer: 'red' },
+      { type: 'who', ask: 'Whose birthday was it?', answer: '{p2}' },
+      { type: 'order', ask: 'What happened first, next and last?', pages: [1, 3, 5] },
+      { type: 'feel', ask: 'How did {child} feel when the balloon flew away?', answer: 'sad' },
+    ],
+  },
 ];
 
 const DEFAULT_PEOPLE = ['Mum', 'Dad'];
@@ -163,7 +277,7 @@ export function sightWordsFor(cast) {
 export function buildStory(template, cast) {
   return {
     id: template.id,
-    title: template.title,
+    title: fill(template.title, cast),
     cast,
     pages: template.pages.map((p) => fill(p, cast)),
     questions: template.questions.map((q) => ({

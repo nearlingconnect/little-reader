@@ -219,3 +219,56 @@ test('tricky words are listed by phase, and only count once taught', () => {
   assert.ok(!canRead('said', knowledge(2, [], [])), 'said sounds out as s-ai-d but must be taught first');
   assert.ok(canRead('said', knowledge(2, ['t:said'], [])));
 });
+
+// ---------- voice and story books ----------
+import fs from 'node:fs';
+import { BOOKS, pictureUrl } from '../src/books.js';
+import { voiceKey, voiceWords } from '../src/voicekeys.js';
+import { planLine } from '../src/voice.js';
+
+const VOICE = JSON.parse(fs.readFileSync(new URL('../assets/voice/index.json', import.meta.url), 'utf8'));
+
+test('voice keys ignore punctuation and case', () => {
+  assert.equal(voiceKey('"Thank you, Pip!" said the digger.'), 'thank you pip said the digger');
+  assert.equal(voiceKey("Rosie's tyre"), "rosie's tyre");
+  assert.deepEqual(voiceWords('Whoo-whoo!'), ['whoo', 'whoo']);
+});
+
+test('every book page is one whole recorded line', () => {
+  assert.equal(BOOKS.length, 6);
+  for (const b of BOOKS) {
+    assert.equal(b.pages.length, 10, b.id);
+    assert.ok(VOICE.lines[voiceKey(b.title)], `${b.id} title`);
+    for (const p of b.pages) assert.ok(VOICE.lines[voiceKey(p.text)], `${b.id}: ${p.text}`);
+  }
+});
+
+test('every word in books and stories can be heard on its own', () => {
+  const texts = [...BOOKS.flatMap((b) => b.pages.map((p) => p.text)), ...TEMPLATES.flatMap((t) => t.pages.map((p) => p.replace(/\{\w+\}/g, ' ')))];
+  const missing = new Set(texts.flatMap(voiceWords).filter((w) => !VOICE.words[w]));
+  assert.deepEqual([...missing], []);
+});
+
+test('a personal story page is recorded pieces with only the names slotted in', () => {
+  const cast = { child: 'Zebedee', p1: 'Auntie', p2: 'Grandad', v1: 'bus', v2: 'train' };
+  for (const t of TEMPLATES) {
+    for (const page of buildStory(t, cast).pages) {
+      const loose = planLine(page, VOICE).filter((p) => p.kind === 'word').map((p) => p.key);
+      const names = new Set(voiceWords(Object.values(cast).join(' ')));
+      // A possessive name (Grandad's) can't be spliced; speakClips hands that line to the device voice.
+      for (const w of loose) assert.ok(names.has(w.replace(/'s$/, '')) || VOICE.words[w], `${t.id}: "${page}" left "${w}" unrecorded`);
+    }
+  }
+});
+
+test('no personal names are recorded in the public voice files', () => {
+  for (const name of [PROFILE.childName, 'Zebedee'].filter(Boolean)) {
+    const k = voiceKey(name);
+    assert.ok(!VOICE.words[k] && !Object.keys(VOICE.lines).some((l) => l.split(' ').includes(k)), name);
+  }
+});
+
+test('every book page has its picture', (t) => {
+  const missing = BOOKS.flatMap((b) => b.pages.map((_, i) => pictureUrl(b, i))).filter((u) => !fs.existsSync(new URL(`.${u}`, new URL('../', import.meta.url))));
+  if (missing.length) t.todo(`${missing.length} pictures still to make (pages show the cover meanwhile)`);
+});

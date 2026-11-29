@@ -82,11 +82,11 @@ while (steps++ < 400) {
   const ok = page.locator('button.btn.ok:visible');
   const go = page.locator('button.btn.go:visible');
   const choice = page.locator('.choice:not([disabled]):not(.dim)');
-  const order = page.locator('.order-card:not([disabled])');
+  const order = page.locator('.order-card:not(.used) .order-pick');
   const fin = page.locator('button:has-text("Finished")');
   if (await ok.count()) { seen.add(cls.includes('story') ? 'story page' : 'card'); await ok.first().click(); }
   else if (await go.count()) { seen.add('story title'); await go.first().click(); }
-  else if (await order.count()) { seen.add('order'); const n = await order.count(); await order.nth(steps % n).click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(120); }
+  else if (await order.count()) { if (!seen.has('order')) await shot('09b-order'); seen.add('order'); const n = await order.count(); await order.nth(steps % n).click({ timeout: 2000 }).catch(() => {}); await page.waitForTimeout(120); }
   else if (await choice.count()) { seen.add('choice'); await choice.first().click(); await page.waitForTimeout(150); }
   else if (await fin.count()) { seen.add('song'); await fin.click(); }
   else await page.waitForTimeout(200);
@@ -94,7 +94,29 @@ while (steps++ < 400) {
 await page.waitForSelector('text=All done!', { timeout: 5000 });
 await shot('11-done');
 log('session finished in', steps, 'steps; screens:', [...seen].filter((s) => s.length > 1).join(', '));
-await page.click('button:has-text("Home")');
+
+// Story books: shelf, a few pages, a tapped word, then home.
+await page.goto(URL0);
+await page.click('button:has-text("Story books")');
+await page.waitForSelector('.book-tile');
+await shot('12-shelf');
+log('story books on the shelf:', await page.locator('.book-tile').count());
+await page.click('.book-tile:has-text("Rosie")');
+await page.waitForSelector('.book-text');
+await page.waitForSelector('.book-text .w.hl', { timeout: 8000 }).catch(() => {});
+await shot('13-book-page');
+const hl = await page.locator('.book-text .w.hl').count();
+await page.locator('.book-text .w').nth(2).click();
+for (let i = 0; i < 10; i++) await page.click('button[aria-label="Next page"]');
+await page.waitForSelector('text=The End');
+await shot('14-the-end');
+const voiceHits = await page.evaluate(() => performance.getEntriesByType('resource').filter((r) => r.name.includes('/assets/voice/')).length);
+log('book read to The End; voice files fetched:', voiceHits, '; word lit while reading:', hl > 0);
+await page.click('button:has-text("Another book")');
+await page.waitForSelector(".shelf-top");
+await page.click(".shelf-top button");
+await page.waitForSelector(PLAY);
+log("back home from the shelf");
 
 await hold();
 await page.click('.tile:has-text("Progress and levels")');
