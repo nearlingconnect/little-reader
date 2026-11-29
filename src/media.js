@@ -2,7 +2,7 @@
 
 // Shrink a chosen photo to at most `max` px on its long side, as a JPEG.
 export async function resizePhoto(file, max = 900) {
-  const bmp = await createImageBitmap(file);
+  const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
   const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const w = Math.round(bmp.width * scale), hgt = Math.round(bmp.height * scale);
   const canvas = document.createElement('canvas');

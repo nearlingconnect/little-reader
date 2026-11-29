@@ -210,7 +210,7 @@ function progress(app) {
 // ---------- backup ----------
 
 function backup(app) {
-  const file = h('input', { type: 'file', accept: 'application/json,.json', class: 'hidden-input', onchange: async () => {
+  const file = h('input', { type: 'file', class: 'hidden-input', onchange: async () => {
     const f = file.files[0];
     if (!f) return;
     try {

@@ -5,7 +5,7 @@ import { kvSet } from '../db.js';
 import { planCards, recordResult, readingPace, stageMastered, shuffle } from '../scheduler.js';
 import { pickStory, FEELINGS } from '../stories.js';
 import { roundFor, adjustMathsLevel } from '../maths.js';
-import { rhymeQuestion, chainQuestion } from '../wordplay.js';
+import { rhymeQuestion, chainQuestion, BROADER } from '../wordplay.js';
 import { fillerFor, queueFor, cardContent } from '../context.js';
 
 export async function runSession(ctx, goHome) {
@@ -29,6 +29,12 @@ export async function runSession(ctx, goHome) {
     tally.cards[1]++;
     if (correct) tally.cards[0]++;
     if (queueFor(st.reading.stage).includes(card.id)) recordResult(st.reading.items, card.id, correct, session);
+  }
+
+  // His own words (added by a grown-up), with photo and recorded voice: up to 2 a session.
+  for (const w of shuffle(st.words).slice(0, 2)) {
+    if (quit) return;
+    await hisWordCard(w, exitBtn);
   }
 
   // ---------- 2. story ----------
@@ -79,6 +85,13 @@ export async function runSession(ctx, goHome) {
     const cq = chainQuestion(k);
     if (cq && !quit) await chainScreen(cq, exitBtn);
   }
+  if (!quit) {
+    const b = BROADER[session % BROADER.length];
+    const ok = await choiceScreen({ prompt: b.ask, say: b.ask, exitBtn, answer: b.answer,
+      choices: shuffle(b.choices).map(([emoji, label]) => ({ value: label, label, emoji })) });
+    tally.play[1]++;
+    if (ok) tally.play[0]++;
+  }
   if (!quit) finish(false);
 
   async function finish(early) {
@@ -118,6 +131,17 @@ function readingCard(card, k, exitBtn) {
         wordEl,
         card.isNew ? h('p', { class: 'tip' }, isSound ? 'Grown-up: say the sound together, then read the word.' : 'Grown-up: read it together, then let him try.') : null,
         parentButtons(() => resolve(true), async () => { await speak(c.say); resolve(false); })));
+  });
+}
+
+function hisWordCard(w, exitBtn) {
+  return new Promise((resolve) => {
+    show(exitBtn(), h('div', { class: 'stage card-screen' },
+      h('div', { class: 'badge' }, 'Your word'),
+      w.photo ? h('img', { class: 'story-photo', src: blobUrl(w.photo), alt: '' }) : null,
+      h('button', { class: 'card-word', onclick: () => speak(w.name, { audio: w.audio }) }, w.name),
+      h('div', { class: 'parent-row' }, h('button', { class: 'btn ok', onclick: () => resolve(true) }, '✓ Read it'),
+        h('button', { class: 'btn soft', onclick: async () => { await speak(w.name, { audio: w.audio }); resolve(false); } }, 'Help me'))));
   });
 }
 

@@ -29,3 +29,17 @@ export function chainQuestion(k, rng = Math.random) {
   if (!chains.length) return null;
   return { type: 'chain', prompt: 'Change one sound each time. Read each new word.', words: chains[0] };
 }
+
+// Broader learning: body, weather, opposites. Answers are tapped as pictures, so reading isn't needed.
+export const BROADER = [
+  { ask: 'Which one do we hear with?', choices: [['👂', 'ear'], ['👃', 'nose'], ['🦶', 'foot']], answer: 'ear' },
+  { ask: 'Which one do we smell with?', choices: [['👁️', 'eye'], ['👃', 'nose'], ['✋', 'hand']], answer: 'nose' },
+  { ask: 'Where do your shoes go?', choices: [['✋', 'hands'], ['🦶', 'feet'], ['👂', 'ears']], answer: 'feet' },
+  { ask: 'What do we need when it rains?', choices: [['☂️', 'umbrella'], ['🕶️', 'sunglasses'], ['🩳', 'shorts']], answer: 'umbrella' },
+  { ask: 'Which one is snowy weather?', choices: [['☀️', 'sun'], ['🌧️', 'rain'], ['❄️', 'snow']], answer: 'snow' },
+  { ask: 'What is the opposite of hot?', choices: [['🔥', 'hot'], ['🧊', 'cold'], ['🌈', 'rainbow']], answer: 'cold' },
+  { ask: 'Which one is slow?', choices: [['🐌', 'snail'], ['🚀', 'rocket'], ['🏎️', 'racing car']], answer: 'snail' },
+  { ask: 'Which one is big?', choices: [['🐘', 'elephant'], ['🐭', 'mouse'], ['🐞', 'ladybird']], answer: 'elephant' },
+  { ask: 'Which one is up high in the sky?', choices: [['✈️', 'plane'], ['🚗', 'car'], ['🚢', 'ship']], answer: 'plane' },
+  { ask: 'What colour is the sun in a picture?', choices: [['🟡', 'yellow'], ['🔵', 'blue'], ['🟢', 'green']], answer: 'yellow' },
+];

@@ -35,7 +35,7 @@ h2 { font-size: 26px; margin: 22px 0 6px; }
 .home-photo { width: 220px; height: 220px; object-fit: cover; border-radius: 50%; border: 6px solid var(--sun); }
 .home-note { font-size: 24px; max-width: 520px; }
 .home-foot { position: fixed; bottom: 18px; right: 18px; }
-.gate { position: relative; overflow: hidden; min-height: 56px; padding: 0 22px; border-radius: 999px; border: 2px solid var(--line); background: var(--soft); font-size: 18px; }
+.gate { touch-action: none; -webkit-touch-callout: none; position: relative; overflow: hidden; min-height: 56px; padding: 0 22px; border-radius: 999px; border: 2px solid var(--line); background: var(--soft); font-size: 18px; }
 .gate .fill { position: absolute; inset: 0; width: 0; background: var(--sun); }
 .gate.holding .fill { width: 100%; transition: width var(--hold) linear; }
 .gate .label { position: relative; }
