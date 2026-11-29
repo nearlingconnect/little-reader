@@ -1,0 +1,5 @@
+node_modules/
+*.log
+little-reader-backup-*.json
+.claude/
+HANDOVER.md
