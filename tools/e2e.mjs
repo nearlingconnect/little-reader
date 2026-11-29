@@ -1,7 +1,7 @@
 import { createRequire } from 'node:module'; import path from 'node:path'; import fs from 'node:fs';
 const require = createRequire(import.meta.url);
 const { chromium } = require(path.join(process.env.GLOBAL_NODE, 'playwright'));
-const URL0 = 'http://localhost:5179/'; const proj = process.argv[2]; const out = process.argv[3];
+const URL0 = process.argv[4] || 'http://localhost:5179/'; const proj = process.argv[2]; const out = process.argv[3];
 fs.mkdirSync(out, { recursive: true });
 const log = (...a) => console.log('•', ...a);
 const browser = await chromium.launch();
