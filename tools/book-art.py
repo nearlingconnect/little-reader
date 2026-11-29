@@ -24,11 +24,13 @@ def main(src):
     use_hf = '--hf' in sys.argv
     if use_hf:
         from gradio_client import Client
-        client = Client('black-forest-labs/FLUX.1-schnell', hf_token=os.environ.get('HF_TOKEN'), verbose=False)
+        client = Client('black-forest-labs/FLUX.1-schnell', token=os.environ.get('HF_TOKEN'), verbose=False)
     seen = set()
     made = 0
     for book in data['books']:
-        seed = zlib.crc32(book['id'].encode()) % 100000
+        # --seed-offset N gives a fresh try for pages deleted after review (text in the picture, drift).
+        offset = int(sys.argv[sys.argv.index('--seed-offset') + 1]) if '--seed-offset' in sys.argv else 0
+        seed = zlib.crc32(book['id'].encode()) % 100000 + offset
         folder = os.path.join(ROOT, book['id'])
         os.makedirs(folder, exist_ok=True)
         jobs = [('cover', f"Book cover portrait of {book['hero']}, three-quarter view, plain soft cream background.")]

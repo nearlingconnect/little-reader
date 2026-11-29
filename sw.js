@@ -1,6 +1,6 @@
 // Offline support: cache the app files, serve them cache-first, refresh in the background.
 importScripts('./precache.js'); // self.ASSETS: voice clips and book pictures
-const VERSION = 'little-reader-v3';
+const VERSION = 'little-reader-v4';
 const FILES = [
   './', './index.html', './styles.css', './manifest.webmanifest',
   './src/app.js', './src/ui.js', './src/db.js', './src/media.js', './src/backup.js', './src/context.js',
