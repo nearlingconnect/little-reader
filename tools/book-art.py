@@ -69,10 +69,14 @@ def cloudflare(prompt, seed):
     acct, token = os.environ['CF_ACCOUNT_ID'], os.environ['CF_API_TOKEN']
     req = urllib.request.Request(
         f'https://api.cloudflare.com/client/v4/accounts/{acct}/ai/run/@cf/black-forest-labs/flux-1-schnell',
-        data=json.dumps({'prompt': prompt[:2048], 'steps': 4, 'seed': seed}).encode(),
+        # This endpoint rejects a 'seed' field, so the pictures differ run to run; the full character text keeps them alike.
+        data=json.dumps({'prompt': prompt[:2048], 'steps': 4}).encode(),
         headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        img = base64.b64decode(json.load(r)['result']['image'])
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            img = base64.b64decode(json.load(r)['result']['image'])
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f'HTTP {e.code}: {e.read().decode()[:300]}')
     path = os.path.join(tempfile.gettempdir(), f'book-art-{seed}.jpg')
     open(path, 'wb').write(img)
     return path
