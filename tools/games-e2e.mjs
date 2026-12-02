@@ -25,7 +25,7 @@ async function playToStar(name) {
     const counts = page.locator('.count-thing:not(.counted)');
     if (await counts.count()) { await counts.first().click(); continue; }
     const tiles = page.locator('.build-tile:not([disabled])');
-    if (await tiles.count()) { await tiles.nth(step % (await tiles.count())).click(); await page.waitForTimeout(60); continue; }
+    if (await tiles.count()) { await tiles.nth(step % (await tiles.count())).click({ timeout: 1500 }).catch(() => {}); await page.waitForTimeout(60); continue; }
     const choice = page.locator('.choice:not([disabled]):not(.dim)');
     if (await choice.count()) { await choice.first().click(); await page.waitForTimeout(120); continue; }
     const order = page.locator('.order-card:not(.used) .order-pick');
