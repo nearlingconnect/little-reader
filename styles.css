@@ -270,7 +270,8 @@ h2 { font-size: 26px; margin: 22px 0 6px; }
 .tv-ask { font-size: 8vh; font-weight: 700; line-height: 1.2; text-align: center; padding: 0 3vw 1vh; flex: none; z-index: 2; }
 .tv-grid { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1.6vh; padding: 1.6vh; }
 .tv-card { min-height: 0; min-width: 0; border-radius: 3vh; overflow: hidden; border: .8vh solid #fff; transition: opacity .3s, transform .3s; }
-.tv-card .tv-pic { width: 100%; height: 100%; object-fit: cover; }
+.tv-card { background: #2b3a63; }
+.tv-card .tv-pic { width: 100%; height: 100%; object-fit: contain; display: flex; }
 .tv-card.found { border-color: #f5c518; box-shadow: 0 0 0 1.2vh #f5c518; }
 .tv-card.gone { opacity: .15; }
 .tv-panel { display: flex; align-items: center; justify-content: center; background: #2b3a63; font-size: 22vh; }
