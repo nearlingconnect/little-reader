@@ -10,6 +10,7 @@ import { RHYME_FAMILIES, CHAINS, BROADER } from '../src/wordplay.js';
 import { LEVELS, question } from '../src/maths.js';
 import { MATHS_PROBES, SENTENCE_PROBES } from '../src/placement.js';
 import { WORD_PICS } from '../src/practice.js';
+import { tvLines } from '../src/tv/data.js';
 import { FIXED_LINES, EXTRA_WORDS, voiceKey, voiceWords } from '../src/voicekeys.js';
 
 const lines = new Set();
@@ -37,6 +38,7 @@ for (const fam of RHYME_FAMILIES) for (const w of fam) addLine(`Which word rhyme
 CHAINS.flat().forEach(addWords);
 for (const b of BROADER) { addLine(b.ask); b.choices.forEach(([, label]) => addLine(label)); }
 FIXED_LINES.forEach(addLine);
+tvLines().forEach(addLine);
 SENTENCE_PROBES.forEach((s) => addLine(typeof s === 'string' ? s : s.text ?? s.sentence));
 for (const p of MATHS_PROBES) { addLine(p.prompt); addLine(p.say); }
 

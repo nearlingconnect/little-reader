@@ -217,11 +217,12 @@ h2 { font-size: 26px; margin: 22px 0 6px; }
 /* Home: daily mix plus categories */
 .btn.play { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .play-sub { font-size: 20px; font-weight: 400; opacity: .9; }
-.cat-grid { display: grid; grid-template-columns: repeat(4, minmax(150px, 210px)); gap: 18px; }
+.cat-grid { display: grid; grid-template-columns: repeat(5, minmax(130px, 190px)); gap: 16px; }
 .cat-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 10px; border: 5px solid var(--ink); border-radius: 22px; background: var(--card); }
 .cat-tile .emoji { font-size: 64px; }
 .cat-name { font-size: 26px; font-weight: 700; }
-@media (max-width: 760px) { .cat-grid { grid-template-columns: repeat(2, 1fr); width: 92vw; } }
+@media (max-width: 960px) { .cat-grid { grid-template-columns: repeat(3, 1fr); width: 92vw; } }
+@media (max-width: 620px) { .cat-grid { grid-template-columns: repeat(2, 1fr); } }
 
 /* Game menus */
 .game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px; width: min(1100px, 94vw); }
@@ -258,3 +259,36 @@ h2 { font-size: 26px; margin: 22px 0 6px; }
 .race-n { position: absolute; top: 2px; left: 6px; font-size: 18px; font-weight: 700; }
 .race-car { font-size: 40px; }
 .race-bar { display: flex; gap: 24px; align-items: center; min-height: 120px; }
+
+/* TV time: a phone mirrored to the television. Sizes follow the screen; no visible controls. */
+.tv { position: fixed; inset: 0; overflow: hidden; touch-action: none; background: #10192e; color: #fff; -webkit-touch-callout: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.tv h1 { font-size: 11vh; }
+.tv img { -webkit-user-drag: none; pointer-events: none; }
+.tv-exit { position: fixed; top: 0; left: 0; width: 72px; height: 72px; opacity: 0; border: 0; touch-action: none; z-index: 9; }
+.tv-ask { font-size: 8vh; font-weight: 700; line-height: 1.2; text-align: center; padding: 0 3vw 1vh; flex: none; z-index: 2; }
+.tv-grid { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 1.6vh; padding: 1.6vh; }
+.tv-card { min-height: 0; min-width: 0; border-radius: 3vh; overflow: hidden; border: .8vh solid #fff; transition: opacity .3s, transform .3s; }
+.tv-card .tv-pic { width: 100%; height: 100%; object-fit: cover; }
+.tv-card.found { border-color: #f5c518; box-shadow: 0 0 0 1.2vh #f5c518; }
+.tv-card.gone { opacity: .15; }
+.tv-panel { display: flex; align-items: center; justify-content: center; background: #2b3a63; font-size: 22vh; }
+.tv-full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.tv-move .tv-ask, .tv-hide .tv-ask { position: absolute; bottom: 0; left: 0; right: 0; padding: 1vh 3vw calc(1vh + env(safe-area-inset-bottom)); background: rgba(16, 25, 46, .75); }
+.tv-move.cheer::after { content: '🌟 🎉 🌟'; position: absolute; top: 8vh; font-size: 18vh; animation: cheer .6s ease-out; }
+@keyframes cheer { from { transform: scale(.2); opacity: 0; } }
+.tv-covers { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); }
+.tv-cover { background: #3b7dd8; border: .5vh solid #10192e; transition: opacity .4s; }
+.tv-cover:nth-child(even) { background: #3aa655; }
+.tv-cover.off { opacity: 0; }
+.tv-stars { font-size: 20vh; }
+.tv-tiles { display: flex; gap: 3vw; }
+.tv-tile { width: 26vw; height: 42vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; border: .8vh solid #fff; border-radius: 4vh; background: #2b3a63; color: #fff; font-size: 7vh; font-weight: 700; }
+.tv-tile .emoji { font-size: 16vh; }
+.tv-help { font-size: 4.2vh; max-width: 80vw; margin: 0; text-align: center; opacity: .8; }
+.tv-menu .btn { min-height: 0; font-size: 4.5vh; padding: 1vh 4vw; color: var(--ink); }
+.tv-turn { display: none; }
+@media (orientation: portrait) {
+  .tv-turn { display: flex; position: fixed; inset: 0; z-index: 8; align-items: center; justify-content: center; background: #10192e; font-size: 30px; font-weight: 700; padding: 30px; text-align: center; }
+}

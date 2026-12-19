@@ -20,8 +20,11 @@ export function loadVoiceIndex() {
 }
 
 export function stopVoice() {
-  if (current) { current.cancelled = true; current.audio?.pause(); current = null; }
+  if (current) { current.cancelled = true; current.audio?.pause(); current.end?.(); current = null; }
 }
+
+// One audio element for every clip: iPhones only allow sound from an element that a tap has already played.
+let player = null;
 
 // Split a line into recorded pieces. Exported for tests.
 export function planLine(text, index) {
@@ -44,15 +47,23 @@ export function planLine(text, index) {
 function playUrl(url, run, onTime) {
   return new Promise((resolve) => {
     if (run.cancelled) return resolve(false);
-    const a = new Audio(url);
+    const a = (player ??= new Audio());
     run.audio = a;
     let raf = 0;
+    let done = false;
     const tick = () => { onTime?.(a.currentTime * 1000); raf = requestAnimationFrame(tick); };
-    const end = (ok) => { cancelAnimationFrame(raf); onTime?.(Infinity); resolve(ok); };
+    const end = (ok) => {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(raf);
+      onTime?.(Infinity);
+      resolve(ok);
+    };
+    run.end = () => end(false);
     a.onended = () => end(true);
     a.onerror = () => end(false);
-    a.onpause = () => { if (run.cancelled) end(false); };
-    a.play().then(() => { if (onTime) tick(); }).catch(() => end(false));
+    a.src = url;
+    a.play().then(() => { if (onTime && !done) tick(); }).catch(() => end(false));
   });
 }
 
