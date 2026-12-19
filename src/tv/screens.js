@@ -4,6 +4,7 @@
 import { h, show, speak, stopSpeaking, holdButton } from '../ui.js';
 import { shuffle } from '../scheduler.js';
 import { ITEMS, HIDE_ASK, findRound, gesture } from './data.js';
+import { unlockAudio } from '../voice.js';
 
 const PRAISE = ['Yes!', 'Well done!', 'Brilliant!'];
 const praiseWord = () => PRAISE[Math.floor(Math.random() * PRAISE.length)];
@@ -50,6 +51,7 @@ function tvScreen(cls, leave, on, ...kids) {
 }
 
 export function tvHome(onExit) {
+  unlockAudio();
   keepAwake();
   document.addEventListener('visibilitychange', onVisible);
   const quit = () => {
@@ -64,7 +66,7 @@ export function tvHome(onExit) {
 
 function menu(quit, spoken = true) {
   screenId++;
-  const tile = (emoji, name, start) => h('button', { class: 'tv-tile', onclick: () => start(quit) },
+  const tile = (emoji, name, start) => h('button', { class: 'tv-tile', onclick: () => { unlockAudio(); start(quit); } },
     h('span', { class: 'emoji' }, emoji), h('span', {}, name));
   show(h('div', { class: 'tv tv-menu' },
     h('h1', {}, 'TV time'),

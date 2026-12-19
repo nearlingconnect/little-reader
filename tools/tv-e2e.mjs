@@ -15,8 +15,9 @@ for (const [name, type] of [['webkit', webkit], ['chromium', chromium]]) {
   const errors = [];
   await context.addInitScript(() => {
     window.__played = 0;
+    window.__tapPlays = 0;
     const play = HTMLMediaElement.prototype.play;
-    HTMLMediaElement.prototype.play = function () { this.onplaying = () => { this.addEventListener('ended', () => { window.__played++; }, { once: true }); this.onplaying = null; }; return play.call(this); };
+    HTMLMediaElement.prototype.play = function () { if (window.event?.type === 'click') window.__tapPlays++; this.onplaying = () => { this.addEventListener('ended', () => { window.__played++; }, { once: true }); this.onplaying = null; }; return play.call(this); };
   });
   page.on('pageerror', (e) => errors.push(e.message));
   const shot = (n) => page.screenshot({ path: path.join(out, `${name}-${n}.png`) });
@@ -36,6 +37,7 @@ for (const [name, type] of [['webkit', webkit], ['chromium', chromium]]) {
   await page.click('.cat-tile:has-text("TV time")');
   await page.waitForSelector('.tv-tile');
   await shot('menu');
+  check(`${name}: sound is started inside the TV time tap itself`, (await page.evaluate(() => window.__tapPlays)) === 1);
 
   await page.click('.tv-tile:has-text("Find it")');
   const target = async () => {

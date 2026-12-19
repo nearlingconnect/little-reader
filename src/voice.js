@@ -26,6 +26,22 @@ export function stopVoice() {
 // One audio element for every clip: iPhones only allow sound from an element that a tap has already played.
 let player = null;
 
+// A tenth of a second of silence, as a WAV file.
+function silence() {
+  const n = 800;
+  const le = (v, size) => Array.from({ length: size }, (_, i) => String.fromCharCode((v >> (8 * i)) & 255)).join('');
+  const head = `RIFF${le(36 + n, 4)}WAVEfmt ${le(16, 4)}${le(1, 2)}${le(1, 2)}${le(8000, 4)}${le(8000, 4)}${le(1, 2)}${le(8, 2)}data${le(n, 4)}`;
+  return `data:audio/wav;base64,${btoa(head + String.fromCharCode(128).repeat(n))}`;
+}
+
+// Call directly from a tap, before anything is awaited: iPhones only let sound start that way.
+export function unlockAudio() {
+  player ??= new Audio();
+  player.src = silence();
+  player.play().catch(() => {});
+  window.speechSynthesis?.speak(new SpeechSynthesisUtterance(''));
+}
+
 // Split a line into recorded pieces. Exported for tests.
 export function planLine(text, index) {
   const words = voiceWords(text);
